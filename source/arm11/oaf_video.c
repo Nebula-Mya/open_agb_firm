@@ -45,6 +45,9 @@
 // Battery indicator state. Initialized from g_oafConfig.showBattery in OAF_videoInit().
 static bool g_showBattery = false;
 
+// Flag for first frame after waking.
+static volatile bool g_onWake = false;
+
 static KHandle g_convFinishedEvent = 0;
 
 /*
@@ -569,7 +572,7 @@ static void gbaGfxHandler(void *args)
 			const u32 kHeld = hidKeysHeld();
 			const u32 kDown = hidKeysDown();
 			bool toggled = false;
-			if(kHeld == (KEY_X | KEY_TOUCH) && kDown != 0)
+			if((kHeld == (KEY_X | KEY_TOUCH) && kDown != 0))
 			{
 				g_showBattery = !g_showBattery;
 				toggled = true;
@@ -580,7 +583,7 @@ static void gbaGfxHandler(void *args)
 			if(g_showBattery)
 			{
 				// Refresh battery level roughly every 2 seconds.
-				bool needsRedraw = toggled;
+				bool needsRedraw = toggled || g_onWake;
 				if(++frameCount >= 120)
 				{
 					frameCount = 0;
@@ -619,6 +622,7 @@ static void gbaGfxHandler(void *args)
 
 	g_videoBusy = false;
 	if(g_videoIdleEvent != 0) signalEvent(g_videoIdleEvent, false);
+    if(g_onWake) g_onWake = false;
 	taskExit();
 }
 
@@ -741,6 +745,7 @@ void OAF_videoResume(void)
 	adjustGammaTableForGba();
 
 	g_videoSuspendRequested = false;
+    g_onWake = true;
 }
 
 static KHandle setupFrameCapture(const u8 scaler, const bool colorCorrectionEnabled)

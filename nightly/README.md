@@ -221,6 +221,7 @@ open_agb_firm using the 3DS's built-in GBA hardware. Unfortunately, this comes w
 * Reboots are required for switching between games.
 * No save states. Very difficult to implement because no direct hardware access.
 * Sound has lots of aliasing issues. No known workaround (hardware bug).
+* The clock will not update during sleep due to how gba sleep is programmed. As such, certain games designed to match the real world time (i.e. Pokemon Emerald) may become desynced with the actual current time. 
 
 ## EEPROM Fixer
 Most emulators output EEPROM saves differently than what open_agb_firm expects, making them incompatible. Fortunately, they are very easy to fix, using [this tool](https://exelotl.github.io/gba-eeprom-save-fix/) by exelotl.
