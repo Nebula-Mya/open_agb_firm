@@ -39,6 +39,8 @@ X+LEFT - Turn off LCD backlight.
 
 X+RIGHT - Turn on LCD backlight.
 
+X+TOUCH - Toggle the battery indicator.
+
 Hold the X button while launching a game to skip applying patches (if present)
 
 Hold the power button to turn off the 3DS.
@@ -68,6 +70,9 @@ General settings.
 
 `bool useSavesFolder` - Use `/3ds/open_agb_firm/saves` for save files instead of the ROM directory.
 * Default: `true`
+
+`bool useSavesFolder` - Show the battery indicator by default.
+* Default: `false`
 
 ### Video
 Video-related settings.

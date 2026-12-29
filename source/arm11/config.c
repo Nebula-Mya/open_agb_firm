@@ -32,7 +32,7 @@
                         "directBoot=false\n"      \
                         "useGbaDb=true\n"         \
                         "useSavesFolder=true\n"   \
-                        "showBattery=true\n\n"    \
+                        "showBattery=false\n\n"    \
                                                   \
                         "[video]\n"               \
                         "scaler=matrix\n"         \
@@ -60,7 +60,7 @@ OafConfig g_oafConfig =
 	false, // directBoot
 	true,  // useGbaDb
 	true,  // useSavesFolder
-	true,  // showBattery
+	false,  // showBattery
 
 	// [video]
 	2,     // scaler

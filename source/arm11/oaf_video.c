@@ -569,7 +569,7 @@ static void gbaGfxHandler(void *args)
 			const u32 kHeld = hidKeysHeld();
 			const u32 kDown = hidKeysDown();
 			bool toggled = false;
-			if(kHeld == (KEY_X | KEY_SELECT) && kDown != 0)
+			if(kHeld == (KEY_X | KEY_TOUCH) && kDown != 0)
 			{
 				g_showBattery = !g_showBattery;
 				toggled = true;
