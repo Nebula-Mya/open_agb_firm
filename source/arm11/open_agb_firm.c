@@ -43,7 +43,7 @@
 
 static KHandle g_frameReadyEvent = 0;
 
-
+static PrintConsole topConsole, btmConsole;
 
 static u32 fixRomPadding(const u32 romFileSize)
 {
@@ -165,13 +165,18 @@ static void updateBacklight(void)
 static Result showFileBrowser(char romAndSavePath[512])
 {
     // Show version and input hints on top screen
-    PrintConsole *topConsole = consoleInit(GFX_LCD_TOP, NULL);
-    PrintConsole *btmConsole = consoleSelect(topConsole);
-    // TODO: show version and input hints on top screen
-    consoleClear();
-    ee_printf("TESTING");
-    GFX_flushBuffers();
-    consoleSelect(btmConsole);
+    consoleInit(GFX_LCD_TOP, &topConsole);
+    consoleInit(GFX_LCD_BOT, &btmConsole);
+    consoleSelect(&topConsole);
+    ee_printf("\x1b[2J"); // Clear screen.
+    ee_printf("version: Nebula-Mya/sleep_and_battery\n\n");
+    ee_printf("CONTROLS:\n\n");
+    ee_printf("\tSELECT+Y - Screenshot\n\n");
+    ee_printf("\tX+UP/DOWN - Adjust screen brightness\n\n");
+    ee_printf("\tX+LEFT - Turn off LCD backlight\n\n");
+    ee_printf("\tX+RIGHT - Turn on LCD backlight\n\n");
+    ee_printf("\tX+TOUCH - Toggle the battery indicator\n\n");
+    consoleSelect(&btmConsole);
 
     Result res;
     char *lastDir = (char *)calloc(512, 1);
@@ -327,31 +332,39 @@ Result oafInitAndRun(void)
 			CODEC_setAudioOutput(g_oafConfig.audioOut);
 			CODEC_setVolumeOverride(g_oafConfig.volume);
 
-			// Prepare ARM9 for GBA mode + save loading.
-			res = LGY_prepareGbaMode(g_oafConfig.directBoot, saveType, filePath);
-			if(res == RES_OK)
-			{
-				// Initialize video output (frame capture, post processing ect.).
-				g_frameReadyEvent = OAF_videoInit();
+            // set graphics format of top screen to 8bit for gba
+            consoleSelect(&topConsole);
+            ee_printf("\x1b[2J"); // Clear screen.
+            consoleSelect(&btmConsole);
+            GFX_setFormat(GFX_BGR8, GFX_BGR565, GFX_TOP_2D);
 
-				// Setup button overrides.
-				const u32 *const maps = g_oafConfig.buttonMaps;
-				u16 overrides = 0;
-				for(unsigned i = 0; i < 10; i++)
-					if(maps[i] != 0) overrides |= 1u<<i;
-				LGY11_selectInput(overrides);
+            // Prepare ARM9 for GBA mode + save loading.
+            res = LGY_prepareGbaMode(g_oafConfig.directBoot, saveType, filePath);
+            if (res == RES_OK)
+            {
+                // Initialize video output (frame capture, post processing ect.).
+                g_frameReadyEvent = OAF_videoInit();
 
-				// Sync LgyCap start with LCD VBlank.
-				GFX_waitForVBlank0();
-				LGY11_switchMode();
-			}
-		} while(0);
-	}
-	else res = RES_OUT_OF_MEM;
+                // Setup button overrides.
+                const u32 *const maps = g_oafConfig.buttonMaps;
+                u16 overrides = 0;
+                for (unsigned i = 0; i < 10; i++)
+                    if (maps[i] != 0)
+                        overrides |= 1u << i;
+                LGY11_selectInput(overrides);
 
-	free(filePath);
+                // Sync LgyCap start with LCD VBlank.
+                GFX_waitForVBlank0();
+                LGY11_switchMode();
+            }
+        } while (0);
+    }
+    else
+        res = RES_OUT_OF_MEM;
 
-	return res;
+    free(filePath);
+
+    return res;
 }
 
 void oafUpdate(void)
