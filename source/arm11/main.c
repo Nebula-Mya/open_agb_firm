@@ -32,15 +32,17 @@
 int main(void)
 {
 	Result res = oafParseConfigEarly();
-	GFX_init(GFX_BGR8, GFX_BGR565, GFX_TOP_2D);
-	changeBacklight(0); // Apply backlight config.
-	consoleInit(GFX_LCD_BOT, NULL);
-	//CODEC_init();
 
-	if(res == RES_OK && (res = oafInitAndRun()) == RES_OK)
-	{
-		while(1)
-		{
+    // use 16-bit graphics for consoles on both screens
+    GFX_init(GFX_BGR565, GFX_BGR565, GFX_TOP_2D);
+    changeBacklight(0); // Apply backlight config.
+    consoleInit(GFX_LCD_BOT, NULL);
+    // CODEC_init();
+
+    if (res == RES_OK && (res = oafInitAndRun()) == RES_OK)
+    {
+        while (1)
+        {
 			hidScanInput();
 			const u32 extraKeys = hidGetExtraKeys(KEY_SHELL);
 			if(extraKeys & (KEY_POWER_HELD | KEY_POWER)) break;
@@ -52,10 +54,11 @@ int main(void)
 		}
 
 		oafFinish();
-	}
-	else printErrorWaitInput(res, 0);
+    }
+    else
+        printErrorWaitInput(res, 0);
 
-	CODEC_deinit();
+    CODEC_deinit();
 	GFX_deinit();
 	fUnmount(FS_DRIVE_SDMC); // TODO: Move elsewhere. __systemDeinit() already calls it.
 
