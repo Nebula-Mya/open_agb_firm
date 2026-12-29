@@ -23,6 +23,7 @@
 #include "arm11/fast_rom_padding.h"
 #include "oaf_error_codes.h"
 #include "fs.h"
+#include "arm11/console.h"
 #include "arm11/fmt.h"
 #include "arm11/drivers/mcu.h"
 #include "drivers/gfx.h"
@@ -163,12 +164,21 @@ static void updateBacklight(void)
 
 static Result showFileBrowser(char romAndSavePath[512])
 {
-	Result res;
-	char *lastDir = (char*)calloc(512, 1);
-	if(lastDir != NULL)
-	{
-		do
-		{
+    // Show version and input hints on top screen
+    PrintConsole *topConsole = consoleInit(GFX_LCD_TOP, NULL);
+    PrintConsole *btmConsole = consoleSelect(topConsole);
+    // TODO: show version and input hints on top screen
+    consoleClear();
+    ee_printf("TESTING");
+    GFX_flushBuffers();
+    consoleSelect(btmConsole);
+
+    Result res;
+    char *lastDir = (char *)calloc(512, 1);
+    if (lastDir != NULL)
+    {
+        do
+        {
 			// Get last ROM launch path.
 			res = fsLoadPathFromFile("lastdir.txt", lastDir);
 			if(res != RES_OK)
@@ -195,10 +205,11 @@ static Result showFileBrowser(char romAndSavePath[512])
 		} while(0);
 
 		free(lastDir);
-	}
-	else res = RES_OUT_OF_MEM;
+    }
+    else
+        res = RES_OUT_OF_MEM;
 
-	return res;
+    return res;
 }
 
 static void rom2GameCfgPath(char romPath[512])
