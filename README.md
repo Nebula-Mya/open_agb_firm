@@ -71,7 +71,7 @@ General settings.
 `bool useSavesFolder` - Use `/3ds/open_agb_firm/saves` for save files instead of the ROM directory.
 * Default: `true`
 
-`bool useSavesFolder` - Show the battery indicator by default.
+`bool showBattery` - Show the battery indicator by default.
 * Default: `false`
 
 ### Video
@@ -204,7 +204,6 @@ open_agb_firm supports automatically applying IPS and UPS patches. To use a patc
 
 ## Known Issues
 This section is reserved for a listing of known issues. At present only this remains:
-* Sleep mode is not fully implemented.
 * Using SELECT+Y to dump screen output to a file can freeze the screen output sometimes.
 * Save type autodetection may still fail for certain games using EEPROM.
 * Lack of settings.
