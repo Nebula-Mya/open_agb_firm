@@ -40,7 +40,6 @@
 #include "kernel.h"
 #include "kevent.h"
 
-
 static KHandle g_frameReadyEvent = 0;
 
 static PrintConsole topConsole, btmConsole;
@@ -402,5 +401,5 @@ void oafFinish(void)
 	// frameReadyEvent deleted by this function.
 	OAF_videoExit();
 	g_frameReadyEvent = 0;
-	LGY11_deinit();
+    LGY11_deinit();
 }

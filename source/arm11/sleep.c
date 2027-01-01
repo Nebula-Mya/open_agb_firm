@@ -96,8 +96,11 @@ void OAF_sleep(void)
 	if(gbaStopOwner == GBA_STOP_FAILED)
 		return;
 
-	/* Quiesce OAF-owned devices before whole-system PDN sleep. */
-	CODEC_deinit();
+    /* backup GBA save*/
+    LGY_backupGbaSave();
+
+    /* Quiesce OAF-owned devices before whole-system PDN sleep. */
+    CODEC_deinit();
 	OAF_videoSuspend();
 	GFX_sleep();
 	MCU_setPowerLedPattern(MCU_PWR_LED_SLEEP);
