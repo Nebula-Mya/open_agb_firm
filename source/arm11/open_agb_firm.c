@@ -169,13 +169,14 @@ static Result showFileBrowser(char romAndSavePath[512])
     consoleInit(GFX_LCD_BOT, &btmConsole);
     consoleSelect(&topConsole);
     ee_printf("\x1b[2J"); // Clear screen.
-    ee_printf("version: Nebula-Mya/sleep_and_battery\n\n");
+    ee_printf("version: Nebula-Mya/sleep_and_battery - 20261229\n\n"); // REMINDME: keep updated (use makefile eventually)
     ee_printf("CONTROLS:\n\n");
-    ee_printf("\tSELECT+Y - Screenshot\n\n");
     ee_printf("\tX+UP/DOWN - Adjust screen brightness\n\n");
     ee_printf("\tX+LEFT - Turn off LCD backlight\n\n");
     ee_printf("\tX+RIGHT - Turn on LCD backlight\n\n");
     ee_printf("\tX+TOUCH - Toggle the battery indicator\n\n");
+    ee_printf("\tX(hold) - Skip patching on load\n\n");
+    ee_printf("\tSELECT+Y - Dump frame buffer\n\n");
     consoleSelect(&btmConsole);
 
     Result res;
@@ -299,13 +300,24 @@ Result oafInitAndRun(void)
 				ee_puts("Loading...");
 			}
 			else if(res != RES_OK) break;
+            else
+            {
+                // nomally init in showFileBrowser
+                // not actually sure if this is necessary, but better safe than sorry atm
+                consoleInit(GFX_LCD_TOP, &topConsole);
+                consoleInit(GFX_LCD_BOT, &btmConsole);
+            }
 
-			//make copy of rom path
-			char *const romFilePath = (char*)calloc(strlen(filePath)+1, 1);
-			if(romFilePath == NULL) { res = RES_OUT_OF_MEM; break; }
-			strcpy(romFilePath, filePath);
+            // make copy of rom path
+            char *const romFilePath = (char *)calloc(strlen(filePath) + 1, 1);
+            if (romFilePath == NULL)
+            {
+                res = RES_OUT_OF_MEM;
+                break;
+            }
+            strcpy(romFilePath, filePath);
 
-			// Load the ROM file.
+            // Load the ROM file.
 			u32 romSize;
 			res = loadGbaRom(filePath, &romSize);
 			if(res != RES_OK) break;
