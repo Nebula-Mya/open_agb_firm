@@ -87,6 +87,36 @@ static void wakeGba(const GbaStopOwner owner)
 	LGY11_setGbaKeypadWakeBridge(true);
 }
 
+// NOTE: this is taken from libn3ds (local helpers)
+static inline u32 bcd2dec(const u32 bcd)
+{
+    // https://stackoverflow.com/a/42340213
+    return bcd - 6u * (bcd >> 4);
+}
+
+// https://en.wikipedia.org/wiki/Determination_of_the_day_of_the_week#Sakamoto's_methods
+static void calcDayOfWeek(GbaRtc *const rtc)
+{
+    u32 y = bcd2dec(rtc->year) + 2000u;
+    u8 m = bcd2dec(rtc->mon);
+    u8 d = bcd2dec(rtc->day);
+
+    static const u8 t[12] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    if (m < 3)
+        y--;
+    rtc->dow = (y + (y / 4u) - (y / 100u) + (y / 400u) + t[m - 1] + d) % 7u;
+}
+
+static void mcuTimeDateToGbaRtc(GbaRtc *const rtc)
+{
+    // Lazy conversion.
+    MCU_getRtcTimeDate((RtcTimeDate *)rtc);
+    rtc->time = __builtin_bswap32(rtc->time) >> 8;
+    rtc->date = __builtin_bswap32(rtc->date) >> 8;
+    calcDayOfWeek(rtc);
+}
+// NOTE: end
+
 void OAF_sleep(void)
 {
 	if(!GPIO_read(GPIO_1_SHELL))
@@ -126,8 +156,13 @@ void OAF_sleep(void)
 
 	wakeGba(gbaStopOwner);
 
-	MCU_setPowerLedPattern(MCU_PWR_LED_AUTO);
-	LGYCAP_start(LGYCAP_DEV_TOP);
-	CODEC_wakeup();
-	CODEC_setVolumeOverride(g_oafConfig.volume);
+    // update GBA's RTC
+    GbaRtc rtc;
+    mcuTimeDateToGbaRtc(&rtc);
+    LGY_setGbaRtc(rtc);
+
+    MCU_setPowerLedPattern(MCU_PWR_LED_AUTO);
+    LGYCAP_start(LGYCAP_DEV_TOP);
+    CODEC_wakeup();
+    CODEC_setVolumeOverride(g_oafConfig.volume);
 }
