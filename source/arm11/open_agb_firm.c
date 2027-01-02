@@ -168,7 +168,7 @@ static Result showFileBrowser(char romAndSavePath[512])
     consoleInit(GFX_LCD_BOT, &btmConsole);
     consoleSelect(&topConsole);
     ee_printf("\x1b[2J"); // Clear screen.
-    ee_printf("version: Nebula-Mya/sleep_and_battery - 20261229\n\n"); // REMINDME: keep updated (use makefile eventually)
+    ee_printf("version: Nebula-Mya/sleep_and_battery - 20270101\n\n"); // REMINDME: keep updated (use makefile eventually)
     ee_printf("CONTROLS:\n\n");
     ee_printf("\tX+UP/DOWN - Adjust screen brightness\n\n");
     ee_printf("\tX+LEFT - Turn off LCD backlight\n\n");
